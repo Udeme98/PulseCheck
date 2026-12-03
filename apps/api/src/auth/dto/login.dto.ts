@@ -1,6 +1,8 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsByteLength, IsEmail, IsNotEmpty, IsString } from 'class-validator';
 
 export class LoginDto {
+  @ApiProperty({ example: 'alice@example.com' })
   @IsEmail()
   email!: string;
 
@@ -10,6 +12,7 @@ export class LoginDto {
    * truncates at registration), so rejecting it here avoids a slow bcrypt
    * comparison that is guaranteed to fail.
    */
+  @ApiProperty({ example: 'supersecret123' })
   @IsString()
   @IsNotEmpty()
   @IsByteLength(0, 72, {

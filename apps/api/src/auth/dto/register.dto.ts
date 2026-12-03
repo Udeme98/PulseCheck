@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsByteLength,
   IsEmail,
@@ -8,6 +9,7 @@ import {
 } from 'class-validator';
 
 export class RegisterDto {
+  @ApiProperty({ example: 'alice@example.com' })
   @IsEmail()
   email!: string;
 
@@ -18,6 +20,7 @@ export class RegisterDto {
    *   that limit. A character-based MaxLength(72) would under-count multibyte
    *   characters (e.g. emoji = 4 bytes each), so we use @IsByteLength instead.
    */
+  @ApiProperty({ example: 'supersecret123', minLength: 8 })
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
@@ -26,6 +29,7 @@ export class RegisterDto {
   })
   password!: string;
 
+  @ApiPropertyOptional({ example: 'Alice' })
   @IsOptional()
   @IsString()
   @IsNotEmpty()
