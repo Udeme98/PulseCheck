@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -19,8 +20,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { MonitorsService } from './monitors.service.js';
+import { MonitorStatisticsService } from './monitor-statistics.service.js';
 import { CreateMonitorDto } from './dto/create-monitor.dto.js';
 import { UpdateMonitorDto } from './dto/update-monitor.dto.js';
+import { StatisticsQueryDto } from './dto/statistics-query.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { JwtPayload } from '../auth/auth.types.js';
 
@@ -29,7 +32,10 @@ import type { JwtPayload } from '../auth/auth.types.js';
 @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT' })
 @Controller('monitors')
 export class MonitorsController {
-  constructor(private readonly monitorsService: MonitorsService) {}
+  constructor(
+    private readonly monitorsService: MonitorsService,
+    private readonly monitorStatisticsService: MonitorStatisticsService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new monitor' })
@@ -96,5 +102,19 @@ export class MonitorsController {
   @ApiNotFoundResponse({ description: 'Monitor not found' })
   getIncidents(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
     return this.monitorsService.getIncidents(id, user.sub);
+  }
+
+  @Get(':id/statistics')
+  @ApiOperation({ summary: 'Get uptime and latency statistics for a monitor' })
+  @ApiOkResponse({
+    description: 'Aggregated statistics for the requested time window',
+  })
+  @ApiNotFoundResponse({ description: 'Monitor not found' })
+  getStatistics(
+    @Param('id') id: string,
+    @Query() query: StatisticsQueryDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.monitorStatisticsService.getStatistics(id, user.sub, query);
   }
 }
